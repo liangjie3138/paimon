@@ -1,0 +1,22 @@
+paimon-vortex/paimon-vortex-format/src/test/java/org/apache/paimon/format/vortex/VortexRecordsReaderTest.java
+  h_dcc9891ca5f73a 29-31,35-37,106-192
+paimon-vortex/paimon-vortex-format/src/test/java/org/apache/paimon/format/vortex/VortexNestedProjectionTest.java
+  h_dcc9891ca5f73a 21-22,24,77-150
+paimon-vortex/paimon-vortex-format/src/main/java/org/apache/paimon/format/vortex/VortexRecordsReader.java
+  h_dcc9891ca5f73a 126-144,503-523,526-534,542,563-573,580,612,614,622-625,628,633-635
+paimon-vortex/paimon-vortex-format/src/test/java/org/apache/paimon/format/vortex/VortexTableTest.java
+  h_dcc9891ca5f73a 21-22,34,40-41,43,47-48,54,56,63,223-441
+paimon-vortex/paimon-vortex-jni/src/main/java/dev/vortex/api/DataSource.java
+  h_dcc9891ca5f73a 25-31,76-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f1a4044396f7dff5dbc98ed6a01c3b9c92dec1a6",
+  "prompts": {},
+  "humans": {
+    "h_dcc9891ca5f73a": {
+      "author": "liangjie.liang <liangjie.liang@antgroup.com>"
+    }
+  }
+}
