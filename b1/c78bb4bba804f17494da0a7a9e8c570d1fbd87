@@ -1,0 +1,14 @@
+paimon-vortex/paimon-vortex-format/src/test/java/org/apache/paimon/format/vortex/VortexNestedProjectionTest.java
+  h_dcc9891ca5f73a 31,37,45-52,64-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b1c78bb4bba804f17494da0a7a9e8c570d1fbd87",
+  "prompts": {},
+  "humans": {
+    "h_dcc9891ca5f73a": {
+      "author": "liangjie.liang <liangjie.liang@antgroup.com>"
+    }
+  }
+}
