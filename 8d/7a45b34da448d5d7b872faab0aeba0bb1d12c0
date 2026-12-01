@@ -1,0 +1,16 @@
+paimon-vortex/paimon-vortex-format/src/test/java/org/apache/paimon/format/vortex/VortexNestedProjectionTest.java
+  h_dcc9891ca5f73a 1-77
+paimon-vortex/paimon-vortex-format/src/main/java/org/apache/paimon/format/vortex/VortexRecordsReader.java
+  h_dcc9891ca5f73a 514
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8d7a45b34da448d5d7b872faab0aeba0bb1d12c0",
+  "prompts": {},
+  "humans": {
+    "h_dcc9891ca5f73a": {
+      "author": "liangjie.liang <liangjie.liang@antgroup.com>"
+    }
+  }
+}
