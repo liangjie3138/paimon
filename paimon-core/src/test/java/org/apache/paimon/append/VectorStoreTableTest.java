@@ -52,6 +52,7 @@ import org.apache.paimon.table.source.DataSplit;
 import org.apache.paimon.table.source.DeletionFile;
 import org.apache.paimon.table.source.ReadBuilder;
 import org.apache.paimon.table.source.Split;
+import org.apache.paimon.table.source.StreamTableScan;
 import org.apache.paimon.types.DataField;
 import org.apache.paimon.types.DataTypes;
 import org.apache.paimon.types.RowType;
@@ -83,6 +84,64 @@ public class VectorStoreTableTest extends DataEvolutionTestBase {
 
     private final AtomicInteger uniqueIdGen = new AtomicInteger(0);
     private final Map<Integer, InternalRow> rowsWritten = new HashMap<>();
+
+    @Test
+    public void testEmptyProjectionOfVectorOnlyDelta() throws Exception {
+        catalog.createTable(
+                identifier(),
+                vectorSchema("json")
+                        .column("embedding_v2", DataTypes.VECTOR(2, DataTypes.FLOAT()))
+                        .build(),
+                false);
+        FileStoreTable table = getTableDefault();
+        write(
+                table,
+                GenericRow.of(0, null, null),
+                GenericRow.of(1, null, null),
+                GenericRow.of(2, null, null));
+
+        ReadBuilder read = table.newReadBuilder().withProjection(new int[0]);
+        StreamTableScan scan = read.newStreamScan();
+        scan.plan();
+
+        // Commit two vector files covering [0, 1] and [1, 2], with no normal file in the delta.
+        BatchWriteBuilder builder = table.newBatchWriteBuilder();
+        List<CommitMessage> messages = new ArrayList<>();
+        long readSnapshotId = table.latestSnapshot().get().id();
+        for (int column = 1; column <= 2; column++) {
+            try (BatchTableWrite writer =
+                    builder.newWrite().withWriteType(table.rowType().project(new int[] {column}))) {
+                writer.write(GenericRow.of(vector(1)));
+                writer.write(GenericRow.of(vector(1)));
+                List<CommitMessage> update = writer.prepareCommit();
+                setFirstRowId(update, column - 1);
+                for (CommitMessage message : update) {
+                    messages.add(
+                            ((CommitMessageImpl) message).withCheckFromSnapshot(readSnapshotId));
+                }
+            }
+        }
+        try (BatchTableCommit commit = builder.newCommit()) {
+            commit.commit(messages);
+        }
+
+        List<Split> splits = scan.plan().splits();
+        assertThat(splits).hasSize(1);
+        assertThat(((DataSplit) splits.get(0)).dataFiles())
+                .extracting(DataFileMeta::nonNullRowIdRange)
+                .containsExactlyInAnyOrder(new Range(0, 1), new Range(1, 2));
+
+        AtomicInteger count = new AtomicInteger();
+        try (RecordReader<InternalRow> reader = read.newRead().createReader(splits)) {
+            reader.forEachRemaining(
+                    row -> {
+                        assertThat(row.getFieldCount()).isZero();
+                        count.incrementAndGet();
+                    });
+        }
+        // Projection must preserve all three logical rows, not just one file's two rows.
+        assertThat(count.get()).isEqualTo(3);
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"json", "parquet"})
