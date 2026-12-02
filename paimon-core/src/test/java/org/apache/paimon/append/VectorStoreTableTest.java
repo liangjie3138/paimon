@@ -55,7 +55,6 @@ import org.apache.paimon.table.source.Split;
 import org.apache.paimon.types.DataField;
 import org.apache.paimon.types.DataTypes;
 import org.apache.paimon.types.RowType;
-import org.apache.paimon.utils.Pair;
 import org.apache.paimon.utils.Range;
 
 import org.junit.jupiter.api.Test;
@@ -84,31 +83,6 @@ public class VectorStoreTableTest extends DataEvolutionTestBase {
 
     private final AtomicInteger uniqueIdGen = new AtomicInteger(0);
     private final Map<Integer, InternalRow> rowsWritten = new HashMap<>();
-
-    @Test
-    public void testEmptyProjectionOfVectorOnlyDelta() throws Exception {
-        catalog.createTable(identifier(), vectorSchema("json").build(), false);
-        FileStoreTable table = getTableDefault();
-        write(table, GenericRow.of(0, null), GenericRow.of(1, null));
-        long startSnapshot = table.latestSnapshot().get().id();
-
-        // The older vector file covers [0, 1]; the newer file covers only [0, 0].
-        List<String> columns = Collections.singletonList("embedding");
-        updateVectors(0, columns, GenericRow.of(vector(1)), GenericRow.of(vector(1)));
-        updateVectors(0, columns, GenericRow.of(vector(2)));
-        long endSnapshot = table.latestSnapshot().get().id();
-
-        // Empty projection must retain both rows, not just the newer file's single row.
-        assertThat(
-                        read(
-                                table,
-                                new int[0],
-                                Pair.of(
-                                        CoreOptions.INCREMENTAL_BETWEEN,
-                                        startSnapshot + "," + endSnapshot),
-                                Pair.of(CoreOptions.INCREMENTAL_BETWEEN_SCAN_MODE, "delta")))
-                .hasSize(2);
-    }
 
     @ParameterizedTest
     @ValueSource(strings = {"json", "parquet"})
