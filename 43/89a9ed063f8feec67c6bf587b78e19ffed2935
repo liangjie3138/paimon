@@ -1,0 +1,14 @@
+paimon-core/src/test/java/org/apache/paimon/append/VectorStoreTableTest.java
+  h_dcc9891ca5f73a 58,90,92-93,95-99,101-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4389a9ed063f8feec67c6bf587b78e19ffed2935",
+  "prompts": {},
+  "humans": {
+    "h_dcc9891ca5f73a": {
+      "author": "liangjie.liang <liangjie.liang@antgroup.com>"
+    }
+  }
+}
