@@ -52,10 +52,10 @@ import org.apache.paimon.table.source.DataSplit;
 import org.apache.paimon.table.source.DeletionFile;
 import org.apache.paimon.table.source.ReadBuilder;
 import org.apache.paimon.table.source.Split;
-import org.apache.paimon.table.source.StreamTableScan;
 import org.apache.paimon.types.DataField;
 import org.apache.paimon.types.DataTypes;
 import org.apache.paimon.types.RowType;
+import org.apache.paimon.utils.Pair;
 import org.apache.paimon.utils.Range;
 
 import org.junit.jupiter.api.Test;
@@ -87,60 +87,27 @@ public class VectorStoreTableTest extends DataEvolutionTestBase {
 
     @Test
     public void testEmptyProjectionOfVectorOnlyDelta() throws Exception {
-        catalog.createTable(
-                identifier(),
-                vectorSchema("json")
-                        .column("embedding_v2", DataTypes.VECTOR(2, DataTypes.FLOAT()))
-                        .build(),
-                false);
+        catalog.createTable(identifier(), vectorSchema("json").build(), false);
         FileStoreTable table = getTableDefault();
-        write(
-                table,
-                GenericRow.of(0, null, null),
-                GenericRow.of(1, null, null),
-                GenericRow.of(2, null, null));
+        write(table, GenericRow.of(0, null), GenericRow.of(1, null));
+        long startSnapshot = table.latestSnapshot().get().id();
 
-        ReadBuilder read = table.newReadBuilder().withProjection(new int[0]);
-        StreamTableScan scan = read.newStreamScan();
-        scan.plan();
+        // The older vector file covers [0, 1]; the newer file covers only [0, 0].
+        List<String> columns = Collections.singletonList("embedding");
+        updateVectors(0, columns, GenericRow.of(vector(1)), GenericRow.of(vector(1)));
+        updateVectors(0, columns, GenericRow.of(vector(2)));
+        long endSnapshot = table.latestSnapshot().get().id();
 
-        // Commit two vector files covering [0, 1] and [1, 2], with no normal file in the delta.
-        BatchWriteBuilder builder = table.newBatchWriteBuilder();
-        List<CommitMessage> messages = new ArrayList<>();
-        long readSnapshotId = table.latestSnapshot().get().id();
-        for (int column = 1; column <= 2; column++) {
-            try (BatchTableWrite writer =
-                    builder.newWrite().withWriteType(table.rowType().project(new int[] {column}))) {
-                writer.write(GenericRow.of(vector(1)));
-                writer.write(GenericRow.of(vector(1)));
-                List<CommitMessage> update = writer.prepareCommit();
-                setFirstRowId(update, column - 1);
-                for (CommitMessage message : update) {
-                    messages.add(
-                            ((CommitMessageImpl) message).withCheckFromSnapshot(readSnapshotId));
-                }
-            }
-        }
-        try (BatchTableCommit commit = builder.newCommit()) {
-            commit.commit(messages);
-        }
-
-        List<Split> splits = scan.plan().splits();
-        assertThat(splits).hasSize(1);
-        assertThat(((DataSplit) splits.get(0)).dataFiles())
-                .extracting(DataFileMeta::nonNullRowIdRange)
-                .containsExactlyInAnyOrder(new Range(0, 1), new Range(1, 2));
-
-        AtomicInteger count = new AtomicInteger();
-        try (RecordReader<InternalRow> reader = read.newRead().createReader(splits)) {
-            reader.forEachRemaining(
-                    row -> {
-                        assertThat(row.getFieldCount()).isZero();
-                        count.incrementAndGet();
-                    });
-        }
-        // Projection must preserve all three logical rows, not just one file's two rows.
-        assertThat(count.get()).isEqualTo(3);
+        // Empty projection must retain both rows, not just the newer file's single row.
+        assertThat(
+                        read(
+                                table,
+                                new int[0],
+                                Pair.of(
+                                        CoreOptions.INCREMENTAL_BETWEEN,
+                                        startSnapshot + "," + endSnapshot),
+                                Pair.of(CoreOptions.INCREMENTAL_BETWEEN_SCAN_MODE, "delta")))
+                .hasSize(2);
     }
 
     @ParameterizedTest
