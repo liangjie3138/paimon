@@ -1,0 +1,30 @@
+paimon-core/src/main/java/org/apache/paimon/index/pkvector/PkVectorBucketIndexState.java
+  h_dcc9891ca5f73a 231,234-244
+paimon-core/src/main/java/org/apache/paimon/table/source/PrimaryKeyVectorRead.java
+  h_dcc9891ca5f73a 196,331,333
+paimon-core/src/test/java/org/apache/paimon/index/pkvector/PkVectorBucketIndexStateTest.java
+  h_dcc9891ca5f73a 153-193,316-332
+paimon-core/src/test/java/org/apache/paimon/table/source/PrimaryKeyVectorSearchTest.java
+  h_dcc9891ca5f73a 661-673
+paimon-python/pypaimon/execution/native/read/native_search_plan.py
+  h_dcc9891ca5f73a 112-164,187-192
+paimon-python/pypaimon/execution/python/read/search/primary_key_vector_scan.py
+  h_dcc9891ca5f73a 192-194,196-197
+paimon-python/pypaimon/table/source/search_dispatch.py
+  h_dcc9891ca5f73a 112
+paimon-python/pypaimon/tests/native_search_plan_test.py
+  h_dcc9891ca5f73a 408-410,419,425-429,461-478,481-491
+paimon-python/pypaimon/tests/primary_key_index_definitions_test.py
+  h_dcc9891ca5f73a 563-589,684-686,688,692-699,701,710-726,728,730-736,739-740,746-757,762-766
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ecd9e3d196f308ebecb0e2c487ad81bb8ad8e507",
+  "prompts": {},
+  "humans": {
+    "h_dcc9891ca5f73a": {
+      "author": "liangjie.liang <liangjie.liang@antgroup.com>"
+    }
+  }
+}
